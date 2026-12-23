@@ -157,8 +157,11 @@ document.getElementById("rows").innerHTML=scenes.map(([k,t,d,c])=>`<div class="r
 // Gra tylko jeden film naraz.
 document.addEventListener("play",e=>{for(const v of document.querySelectorAll("video"))if(v!==e.target)v.pause()},true);
 
+// Otwarta jest jedna scena naraz: porzucone odtwarzacze trzymałyby połączenia i blokowały kolejne sceny.
+let open=null;
 document.getElementById("rows").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
+ if(open){open.v.removeAttribute("src");open.v.load();open.v.replaceWith(open.b)}
  const {f,s,e:end}=b.dataset,v=document.createElement("video");
  v.controls=v.playsInline=true;v.poster=b.querySelector("img").src;
  v.setAttribute("aria-label",b.getAttribute("aria-label"));
@@ -167,7 +170,7 @@ document.getElementById("rows").addEventListener("click",e=>{
  let done=false;
  v.addEventListener("timeupdate",()=>{if(!done&&v.currentTime>=+end-.05){done=true;v.pause()}});
  v.addEventListener("play",()=>{if(done||v.currentTime>=+end-.3){done=false;v.currentTime=+s}});
- b.replaceWith(v);v.focus();v.play().catch(()=>{});
+ b.replaceWith(v);open={v,b};v.focus();v.play().catch(()=>{});
 });
 
 const heads=[...document.querySelectorAll("#facts thead th")].map(h=>h.textContent);
